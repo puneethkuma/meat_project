@@ -1,0 +1,653 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeatBox — Fresh Cut. Delivered Today.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'store/style.css' %}?v=2">
+</head>
+<body data-authenticated="{{ request.user.is_authenticated|yesno:'true,false' }}">
+<form id="csrfForm" style="display:none">{% csrf_token %}</form>
+
+{% if messages %}
+<div class="site-notices">
+  {% for message in messages %}
+    <div class="site-notice {{ message.tags }}">
+      <span>{{ message }}</span>
+      <button type="button" class="site-notice-close" aria-label="Dismiss">&times;</button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+<script>
+  document.querySelectorAll('.site-notice-close').forEach(function(btn){
+    btn.addEventListener('click', function(){ btn.closest('.site-notice').remove(); });
+  });
+</script>
+
+<!-- ============ NAV ============ -->
+<header class="site" id="siteHeader">
+  <div class="nav-inner">
+    <a href="#top" class="brand" aria-label="MeatBox home">
+      <svg class="stamp-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="stamp-ring-outer" cx="50" cy="50" r="46"/>
+        <circle class="stamp-ring-dash" cx="50" cy="50" r="38"/>
+        <path id="arcTop" d="M 16 50 A 34 34 0 0 1 84 50" fill="none"/>
+        <text class="stamp-text"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">MEATBOX</textPath></text>
+        <path id="arcBot" d="M 22 62 A 30 30 0 0 0 78 62" fill="none"/>
+        <text class="stamp-text-sm"><textPath href="#arcBot" startOffset="50%" text-anchor="middle">FARM · TO · FORK</textPath></text>
+        <g class="stamp-cleaver" transform="translate(50,53)">
+          <path d="M -16 -4 L 10 -14 C 15 -16 19 -12 17 -7 L 8 8 L -16 6 Z"/>
+          <rect x="-18" y="4" width="8" height="3.4" rx="1"/>
+        </g>
+      </svg>
+      <span class="brand-word">Meat<span>Box</span></span>
+    </a>
+
+    <nav class="primary" aria-label="Primary">
+      <a href="#chicken">Chicken</a>
+      <a href="#mutton">Mutton</a>
+      <a href="#seafood">Seafood</a>
+      <a href="#process">Our Process</a>
+      <a href="#app">Get the App</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="searchBtn" aria-label="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </button>
+      {% if request.user.is_authenticated %}
+        <form action="{% url 'logout' %}" method="post" class="nav-logout-form">
+          {% csrf_token %}
+          <button type="submit" class="icon-btn" aria-label="Sign out" title="Sign out ({{ request.user.first_name|default:request.user.username }})">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          </button>
+        </form>
+      {% else %}
+        <button type="button" class="icon-btn" id="authOpenBtn" aria-label="Sign In / Sign Up" title="Sign In / Sign Up">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        </button>
+      {% endif %}
+      <button class="icon-btn" id="cartBtn" aria-label="Open cart">
+        <svg viewBox="0 0 24 24"><path d="M3 3h2l2.4 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L21 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="icon-btn burger" id="burgerBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#chicken">Chicken</a>
+  <a href="#mutton">Mutton</a>
+  <a href="#seafood">Seafood</a>
+  <a href="#process">Our Process</a>
+  <a href="#app">Get the App</a>
+  {% if request.user.is_authenticated %}
+    <form action="{% url 'logout' %}" method="post">
+      {% csrf_token %}
+      <button type="submit" class="mobile-menu-link-btn">Sign Out</button>
+    </form>
+  {% else %}
+    <button type="button" id="authOpenBtnMobile" class="mobile-menu-link-btn">Sign In / Sign Up</button>
+  {% endif %}
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow" style="color:var(--gold)">100% Fresh · Never Frozen</div>
+      <h1>Cut today.<br><em>Delivered</em> today.</h1>
+      <p class="lede">MeatBox brings you hand-cut chicken, mutton and seafood — sourced each morning, hygienically packed, and on your doorstep in as little as 60 minutes.</p>
+      <div class="btn-row">
+        <a href="#chicken" class="btn btn-solid">Shop Chicken</a>
+        <a href="#mutton" class="btn btn-outline">Shop Mutton</a>
+        <a href="#seafood" class="btn btn-outline">Shop Seafood</a>
+      </div>
+      <div class="hero-stats">
+        <div><b>60 min</b><span>Doorstep Delivery</span></div>
+        <div><b>0°C–4°C</b><span>Cold Chain Always</span></div>
+        <div><b>12 yrs</b><span>Hand-Cut Expertise</span></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <svg class="hero-stamp-anim" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="stamp-ring-outer" cx="100" cy="100" r="92" stroke-width="3"/>
+        <circle class="stamp-ring-dash" cx="100" cy="100" r="76" stroke-width="2"/>
+        <path id="hArcTop" d="M 30 100 A 70 70 0 0 1 170 100" fill="none"/>
+        <text class="stamp-text" style="font-size:19px;letter-spacing:6px"><textPath href="#hArcTop" startOffset="50%" text-anchor="middle">MEATBOX</textPath></text>
+        <path id="hArcBot" d="M 42 124 A 60 60 0 0 0 158 124" fill="none"/>
+        <text class="stamp-text-sm" style="font-size:11px;letter-spacing:3px"><textPath href="#hArcBot" startOffset="50%" text-anchor="middle">FARM · TO · FORK · DAILY</textPath></text>
+        <g class="stamp-cleaver" transform="translate(100,104) scale(1.9)">
+          <path d="M -16 -4 L 10 -14 C 15 -16 19 -12 17 -7 L 8 8 L -16 6 Z"/>
+          <rect x="-18" y="4" width="8" height="3.4" rx="1"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CATEGORY STRIP ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Shop By Category</div>
+        <h2>Three counters.<br>One box.</h2>
+      </div>
+      <p>Every cut is sourced same-day from trusted local farms and coastal partners, then hand-trimmed by our in-house butchers.</p>
+    </div>
+
+    <div class="cat-grid">
+      <div class="cat-card cat-card--chicken reveal">
+        <svg class="cat-icon" viewBox="0 0 64 64"><path fill="currentColor" d="M40 8c-6 0-11 4-13 9-4-1-8 1-9 5-3 1-5 4-5 7 0 5 4 9 9 9h1c-1 3-1 6 1 8 2 3 6 4 9 3l2 9h5l-2-10c3-1 5-3 6-6 5-1 9-5 9-10 0-2-1-4-2-5 3-2 5-5 5-9 0-6-5-10-11-10zm-19 20a3 3 0 110-6 3 3 0 010 6z"/></svg>
+        <h3>Chicken</h3>
+        <p>Curry cuts, boneless, drumsticks, mince & whole birds — air-chilled, never frozen.</p>
+        <a href="#chicken" class="go">Browse Chicken →</a>
+      </div>
+      <div class="cat-card cat-card--mutton reveal">
+        <svg class="cat-icon" viewBox="0 0 64 64"><path fill="currentColor" d="M14 20c0-6 5-11 12-11 5 0 9 3 11 7 2-4 6-7 11-7 7 0 12 5 12 11 0 5-3 9-7 10 1 2 1 5-1 7-2 3-6 4-9 3l-2 11h-6l-1-9c-3 1-6 0-8-2-2-2-3-5-2-8-4-1-8-5-8-10 0-1 0-1 0-2z"/></svg>
+        <h3>Mutton</h3>
+        <p>Bone-in curry cut, boneless cubes, chops & liver — tender, farm-fresh goat meat.</p>
+        <a href="#mutton" class="go">Browse Mutton →</a>
+      </div>
+      <div class="cat-card cat-card--seafood reveal">
+        <svg class="cat-icon" viewBox="0 0 64 64"><path fill="currentColor" d="M4 32c8-10 20-16 32-14-3 5-3 9 0 14-3 5-3 9 0 14-12 2-24-4-32-14zm42-9l10-7-3 9 6 7-9-1-4 8-4-8-9 1 6-7-3-9z"/></svg>
+        <h3>Seafood</h3>
+        <p>Prawns, pomfret, rohu, basa fillets & crab — cleaned and ready to cook.</p>
+        <a href="#seafood" class="go">Browse Seafood →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BESTSELLERS / PRODUCTS ============ -->
+<section class="section" style="padding-top:0" id="shop">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Today's Cut</div>
+        <h2>Pick your protein</h2>
+      </div>
+      <p>Prices per pack. Every order is quality-checked before it leaves the MeatBox facility.</p>
+    </div>
+
+    <div class="tabbar" id="tabbar">
+      <button class="tab active" data-cat="chicken">Chicken</button>
+      <button class="tab" data-cat="mutton">Mutton</button>
+      <button class="tab" data-cat="seafood">Seafood</button>
+    </div>
+
+    <div class="prod-grid reveal" id="prodGrid"></div>
+  </div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="section process" id="process">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow" style="color:var(--gold)">How It Works</div>
+        <h2>From farm<br>to your fork</h2>
+      </div>
+      <p>A cold, hygienic chain from the moment it's sourced to the moment it's delivered — every single order, every single day.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <h4>Sourced at dawn</h4>
+        <p>Farm & coastal partners deliver fresh stock to our facility before sunrise, every morning.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <h4>Hand-cut to order</h4>
+        <p>Trained butchers trim, cut and portion each order to your exact spec — no shortcuts.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <h4>Vacuum sealed</h4>
+        <p>Every pack is vacuum-sealed and tagged with a batch code for full traceability.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">04</div>
+        <h4>Chilled delivery</h4>
+        <p>Delivered in insulated cold-boxes, at 0°C–4°C, straight to your door.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY MEATBOX ============ -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Why MeatBox</div>
+        <h2>Quality you can taste</h2>
+      </div>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>
+        <h4>No antibiotics</h4>
+        <p>Reared without growth hormones or antibiotics, on trusted partner farms.</p>
+      </div>
+      <div class="why-card reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s-7-4.5-7-11a7 7 0 0114 0c0 6.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <h4>Hygienically packed</h4>
+        <p>Sealed in tamper-proof, food-grade vacuum packaging with batch tracking.</p>
+      </div>
+      <div class="why-card reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg>
+        <h4>Air-chilled, not frozen</h4>
+        <p>Kept fresh at 0°C–4°C from cut to delivery — never a freeze-thaw cycle.</p>
+      </div>
+      <div class="why-card reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        <h4>Zero-question returns</h4>
+        <p>Not happy with a cut? We replace or refund — no questions asked.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP BANNER ============ -->
+<section class="section" style="padding-top:0" id="app">
+  <div class="wrap">
+    <div class="app-banner reveal">
+      <div>
+        <h3>Order from the MeatBox app</h3>
+        <p>Track your delivery live, save your favourite cuts, and get app-only prices on your next order.</p>
+      </div>
+      <div class="btn-row">
+        <a href="#" class="btn btn-outline">App Store</a>
+        <a href="#" class="btn btn-outline">Google Play</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Word On The Street</div>
+        <h2>What customers say</h2>
+      </div>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <p>"The mutton curry cut is easily the freshest I've had delivered. No smell, no mess, cooked in 40 minutes flat."</p>
+        <div class="testi-name">— Ananya R., Bengaluru</div>
+      </div>
+      <div class="testi-card reveal">
+        <p>"Ordered prawns at 8pm, they were at my door by 8:50 — cleaned and deveined. Genuinely impressed."</p>
+        <div class="testi-name">— Rohit K., HSR Layout</div>
+      </div>
+      <div class="testi-card reveal">
+        <p>"Switched all our chicken orders to MeatBox. The boneless breast portions are consistent every single time."</p>
+        <div class="testi-name">— Priya M., Indiranagar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle class="stamp-ring-outer" cx="50" cy="50" r="46"/>
+          <circle class="stamp-ring-dash" cx="50" cy="50" r="38"/>
+          <path id="fArcTop" d="M 16 50 A 34 34 0 0 1 84 50" fill="none"/>
+          <text class="stamp-text"><textPath href="#fArcTop" startOffset="50%" text-anchor="middle">MEATBOX</textPath></text>
+          <g class="stamp-cleaver" transform="translate(50,58)">
+            <path d="M -16 -4 L 10 -14 C 15 -16 19 -12 17 -7 L 8 8 L -16 6 Z"/>
+            <rect x="-18" y="4" width="8" height="3.4" rx="1"/>
+          </g>
+        </svg>
+        <p>Fresh chicken, mutton and seafood — hand-cut daily and delivered cold, right to your door.</p>
+      </div>
+      <div>
+        <h5>Shop</h5>
+        <ul>
+          <li><a href="#chicken">Chicken</a></li>
+          <li><a href="#mutton">Mutton</a></li>
+          <li><a href="#seafood">Seafood</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#process">Our Process</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Support</h5>
+        <ul>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Delivery Areas</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 MEATBOX — ALL RIGHTS RESERVED</span>
+      <span>MADE FRESH, DAILY</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="drawer-head">
+    <h3 id="drawerHeading">Your Box</h3>
+    <button class="drawer-close" id="drawerClose" aria-label="Close cart"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+  </div>
+
+  <div class="drawer-scroll" id="drawerScroll">
+    <div class="drawer-body" id="drawerBody"></div>
+
+    <div class="drawer-foot" id="drawerFoot">
+      <div class="checkout-fields" id="checkoutFields">
+        <label class="checkout-label" for="branchSelect">Deliver from branch</label>
+        <select id="branchSelect" class="checkout-input">
+          {% for branch in branches %}
+            <option value="{{ branch.id }}">{{ branch.name }}</option>
+          {% empty %}
+            <option value="">No branches available</option>
+          {% endfor %}
+        </select>
+        <label class="checkout-label" for="addressInput">Delivery address</label>
+        <textarea id="addressInput" class="checkout-input" rows="2" placeholder="House no, street, area, landmark"></textarea>
+        <label class="checkout-label" for="phoneInput">Contact phone</label>
+        <input id="phoneInput" class="checkout-input" type="tel" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
+
+        <label class="checkout-label">Payment method</label>
+        <div class="pay-methods" id="payMethods">
+          <label class="pay-method" data-method="PHONEPE">
+            <input type="radio" name="paymentMethod" value="PHONEPE">
+            <span class="pay-method-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13.5l2.2 2.2L16 10"/></svg>
+            </span>
+            <span class="pay-method-copy">
+              <span class="pay-method-name">PhonePe</span>
+              <span class="pay-method-desc">UPI, cards & wallets via PhonePe</span>
+            </span>
+            <span class="pay-method-check"></span>
+          </label>
+          <label class="pay-method" data-method="COD">
+            <input type="radio" name="paymentMethod" value="COD">
+            <span class="pay-method-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M6 6V5a2 2 0 012-2h8a2 2 0 012 2v1"/></svg>
+            </span>
+            <span class="pay-method-copy">
+              <span class="pay-method-name">Cash on Delivery</span>
+              <span class="pay-method-desc">Pay when your box arrives</span>
+            </span>
+            <span class="pay-method-check"></span>
+          </label>
+        </div>
+
+        <div class="pay-extra" id="payExtraPHONEPE">
+          <p class="checkout-note">You'll be redirected to PhonePe's secure checkout to complete payment, then brought right back here.</p>
+        </div>
+
+        <div class="pay-extra" id="payExtraCOD">
+          <p class="checkout-note">Keep exact change ready — our rider will collect payment at your doorstep.</p>
+        </div>
+      </div>
+
+      <div class="drawer-total"><span>Total</span><span id="drawerTotal">₹0</span></div>
+      <a href="#" class="btn btn-solid" id="checkoutBtn">Select a payment method</a>
+    </div>
+  </div>
+
+  <!-- Payment processing overlay -->
+  <div class="pay-processing" id="payProcessing">
+    <div class="pay-spinner" aria-hidden="true"></div>
+    <div class="pay-processing-text" id="payProcessingText">Processing your payment…</div>
+    <div class="pay-processing-sub">Please don't close this window</div>
+  </div>
+
+  <!-- Order confirmation / receipt -->
+  <div class="drawer-receipt" id="drawerReceipt">
+    <div class="receipt-check" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h3 id="receiptTitle">Order placed!</h3>
+    <p class="receipt-sub" id="receiptSub">Your box is on its way.</p>
+    <div class="receipt-card">
+      <div class="receipt-row"><span>Order ID</span><span id="receiptOrderId">—</span></div>
+      <div class="receipt-row"><span>Branch</span><span id="receiptBranch">—</span></div>
+      <div class="receipt-row"><span>Amount</span><span id="receiptAmount">—</span></div>
+      <div class="receipt-row"><span>Payment method</span><span id="receiptMethod">—</span></div>
+      <div class="receipt-row"><span>Payment status</span><span id="receiptStatus">—</span></div>
+      <div class="receipt-row" id="receiptTxnRow"><span>Transaction ID</span><span id="receiptTxn">—</span></div>
+      <div class="receipt-row" id="receiptRiderRow"><span>Assigned to</span><span id="receiptRider">—</span></div>
+    </div>
+    <button type="button" class="btn btn-solid" id="receiptCloseBtn">Continue Shopping</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast">Added to your box</div>
+
+<!-- ============ PRODUCT DETAIL MODAL ============ -->
+<div class="pdp-overlay" id="pdpOverlay"></div>
+<div class="pdp-modal" id="pdpModal" role="dialog" aria-modal="true" aria-label="Product details">
+  <button type="button" class="pdp-close" id="pdpClose" aria-label="Close product details">
+    <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
+  </button>
+  <div class="pdp-content" id="pdpBody"></div>
+</div>
+
+<!-- ============ SIGN IN / SIGN UP MODAL (customers only) ============ -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-modal" role="dialog" aria-modal="true" aria-label="Sign In / Sign Up">
+    <button type="button" class="auth-close" id="authCloseBtn" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
+    </button>
+
+    <div class="otp-messages" id="authMessages"></div>
+
+    <div id="authStepPhone">
+      <h1 class="auth-title">Sign In / Sign Up</h1>
+      <p class="otp-sub">Enter your mobile number to continue</p>
+
+      <form id="authPhoneForm" class="otp-form">
+        <div class="otp-phone-row">
+          <span class="otp-prefix">+91</span>
+          <input
+            type="tel"
+            id="authPhoneField"
+            class="otp-input"
+            placeholder="Mobile Number"
+            maxlength="10"
+            inputmode="numeric"
+            pattern="[0-9]{10}"
+            required>
+        </div>
+        <button type="submit" class="otp-btn" id="authPhoneBtn" disabled>Proceed Via OTP</button>
+      </form>
+
+      <p class="otp-terms">By signing in you agree to our <a href="#">terms and conditions</a></p>
+    </div>
+
+    <div id="authStepOtp" style="display:none;">
+      <h1 class="auth-title">Verify OTP</h1>
+      <p class="otp-sub">Sent to +91 <span id="authPhoneDisplay"></span> · <span class="otp-mask">demo mode, shown above</span></p>
+
+      <form id="authOtpForm" class="otp-form">
+        <input
+          type="tel"
+          id="authOtpField"
+          class="otp-input otp-code-input"
+          placeholder="6-digit OTP"
+          maxlength="6"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          required>
+        <button type="submit" class="otp-btn">Verify &amp; Continue</button>
+      </form>
+
+      <div class="otp-links">
+        <button type="button" class="otp-link-btn" id="authResendBtn">Resend OTP</button>
+        <button type="button" class="otp-link-btn" id="authChangeNumberBtn">Change number</button>
+      </div>
+
+      <p class="otp-terms">By signing in you agree to our <a href="#">terms and conditions</a></p>
+    </div>
+
+  </div>
+</div>
+
+<script src="{% static 'store/script.js' %}?v=2"></script>
+<script>
+(function () {
+  var overlay = document.getElementById('authOverlay');
+  var openBtn = document.getElementById('authOpenBtn');
+  var openBtnMobile = document.getElementById('authOpenBtnMobile');
+  var closeBtn = document.getElementById('authCloseBtn');
+  var messagesBox = document.getElementById('authMessages');
+
+  var stepPhone = document.getElementById('authStepPhone');
+  var stepOtp = document.getElementById('authStepOtp');
+
+  var phoneForm = document.getElementById('authPhoneForm');
+  var phoneField = document.getElementById('authPhoneField');
+  var phoneBtn = document.getElementById('authPhoneBtn');
+  var phoneDisplay = document.getElementById('authPhoneDisplay');
+
+  var otpForm = document.getElementById('authOtpForm');
+  var otpField = document.getElementById('authOtpField');
+  var resendBtn = document.getElementById('authResendBtn');
+  var changeNumberBtn = document.getElementById('authChangeNumberBtn');
+
+  var loginUrl = "{% url 'login' %}";
+
+  function csrfToken() {
+    var input = document.querySelector('#csrfForm [name=csrfmiddlewaretoken]');
+    return input ? input.value : '';
+  }
+
+  function showMessage(text, kind) {
+    messagesBox.innerHTML = '<div class="otp-message ' + (kind || 'info') + '">' + text + '</div>';
+  }
+
+  function clearMessages() {
+    messagesBox.innerHTML = '';
+  }
+
+  function openModal() {
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    clearMessages();
+    stepPhone.style.display = '';
+    stepOtp.style.display = 'none';
+    phoneField.value = '';
+    phoneBtn.disabled = true;
+    setTimeout(function () { phoneField.focus(); }, 50);
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  if (openBtn) openBtn.addEventListener('click', openModal);
+  if (openBtnMobile) openBtnMobile.addEventListener('click', function () {
+    document.getElementById('mobileMenu').classList.remove('open');
+    openModal();
+  });
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeModal();
+  });
+
+  phoneField.addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 10);
+    phoneBtn.disabled = this.value.length !== 10;
+  });
+
+  function post(action, extra) {
+    var body = new URLSearchParams(Object.assign({ action: action }, extra || {}));
+    return fetch(loginUrl, {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': csrfToken(),
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: body.toString(),
+    }).then(function (r) { return r.json(); });
+  }
+
+  phoneForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearMessages();
+    post('send_otp', { phone: phoneField.value }).then(function (data) {
+      if (data.ok) {
+        phoneDisplay.textContent = data.phone;
+        stepPhone.style.display = 'none';
+        stepOtp.style.display = '';
+        otpField.value = '';
+        showMessage(data.message, 'info');
+        setTimeout(function () { otpField.focus(); }, 50);
+      } else {
+        showMessage(data.error, 'error');
+      }
+    });
+  });
+
+  otpForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearMessages();
+    post('verify_otp', { otp: otpField.value }).then(function (data) {
+      if (data.ok) {
+        showMessage(data.message, 'success');
+        setTimeout(function () {
+          closeModal();
+          window.location.reload();
+        }, 600);
+      } else {
+        showMessage(data.error, 'error');
+      }
+    });
+  });
+
+  resendBtn.addEventListener('click', function () {
+    clearMessages();
+    post('resend_otp').then(function (data) {
+      if (data.ok) {
+        showMessage(data.message, 'info');
+      } else {
+        showMessage(data.error, 'error');
+      }
+    });
+  });
+
+  changeNumberBtn.addEventListener('click', function () {
+    clearMessages();
+    post('change_number').then(function () {
+      stepOtp.style.display = 'none';
+      stepPhone.style.display = '';
+      phoneField.value = '';
+      phoneBtn.disabled = true;
+      setTimeout(function () { phoneField.focus(); }, 50);
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block title %}{% if mode == "edit" %}Edit Product{% else %}Add Product{% endif %}{% endblock %}
+{% block page_title %}Products{% endblock %}
+{% block content %}
+
+<div class="db-banner">
+  <h1>{% if mode == "edit" %}Edit Product{% else %}Add a New Product{% endif %}</h1>
+  <p>
+    {% if restrict_branch %}
+      This product will be stocked at {{ restrict_branch.name }} only.
+    {% else %}
+      Choose a single branch, or leave it as "All Branches" to publish everywhere.
+    {% endif %}
+  </p>
+</div>
+
+<div class="db-form-card">
+
+  {% if restrict_branch %}
+    <div class="db-branch-note">
+      Adding to <strong>{{ restrict_branch.name }}</strong> — branch managers can only manage products for their own branch.
+    </div>
+  {% endif %}
+
+  {% if mode == "edit" and product.photo %}
+    <div class="db-photo-preview">
+      <img src="{{ product.photo.url }}" alt="{{ product.name }}">
+      <span class="db-field-hint">Current photo — upload a new one below to replace it.</span>
+    </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="db-msg error" style="margin-bottom:18px;">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="db-form-grid">
+      <div class="db-field span-2">
+        <label class="db-field-label" for="{{ form.name.id_for_label }}">Product Name</label>
+        {{ form.name }}
+        {% if form.name.errors %}<span class="db-field-error">{{ form.name.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="db-field">
+        <label class="db-field-label" for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+        {% if form.category.errors %}<span class="db-field-error">{{ form.category.errors.0 }}</span>{% endif %}
+      </div>
+
+      {% if form.branch %}
+        <div class="db-field">
+          <label class="db-field-label" for="{{ form.branch.id_for_label }}">Branch</label>
+          {{ form.branch }}
+          <span class="db-field-hint">{{ form.branch.help_text }}</span>
+          {% if form.branch.errors %}<span class="db-field-error">{{ form.branch.errors.0 }}</span>{% endif %}
+        </div>
+      {% endif %}
+
+      <div class="db-field span-2">
+        <label class="db-field-label" for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+        {% if form.description.errors %}<span class="db-field-error">{{ form.description.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="db-field span-2">
+        <label class="db-field-label" for="{{ form.meta.id_for_label }}">{{ form.fields.meta.label|default:"Short Tagline" }}</label>
+        {{ form.meta }}
+        <span class="db-field-hint">Shown right under the name, e.g. "Bone-in · 500g".</span>
+        {% if form.meta.errors %}<span class="db-field-error">{{ form.meta.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="db-field">
+        <label class="db-field-label" for="{{ form.price.id_for_label }}">Price (₹)</label>
+        {{ form.price }}
+        {% if form.price.errors %}<span class="db-field-error">{{ form.price.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="db-field">
+        <label class="db-field-label" for="{{ form.was_price.id_for_label }}">Original Price (₹)</label>
+        {{ form.was_price }}
+        <span class="db-field-hint">Optional — shown struck through to highlight a discount.</span>
+        {% if form.was_price.errors %}<span class="db-field-error">{{ form.was_price.errors.0 }}</span>{% endif %}
+      </div>
+
+      <div class="db-field span-2">
+        <label class="db-field-label" for="{{ form.photo.id_for_label }}">Product Photo</label>
+        {{ form.photo }}
+        <span class="db-field-hint">JPG or PNG works best. Square-ish photos look cleanest in the catalogue.</span>
+        {% if form.photo.errors %}<span class="db-field-error">{{ form.photo.errors.0 }}</span>{% endif %}
+      </div>
+    </div>
+
+    <div class="db-toggle-row">
+      {{ form.is_active }}
+      <label for="{{ form.is_active.id_for_label }}">Visible for sale immediately</label>
+    </div>
+
+    <div class="db-form-actions">
+      <button type="submit" class="db-btn-add" style="border:none;">
+        {% if mode == "edit" %}Save Changes{% else %}Add Product{% endif %}
+      </button>
+      <a href="{% url 'store:product_list' %}" class="db-btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

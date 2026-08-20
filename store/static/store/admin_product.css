@@ -1,0 +1,39 @@
+/* Light polish for the Product admin screen — keeps Django's own
+   admin theme/colors intact, just tidies spacing and adds a bit of
+   MeatBox branding around photo/price/description groups. */
+
+#product_form .module,
+.change-form #content-main fieldset.module {
+    border-radius: 10px;
+    margin-bottom: 18px;
+}
+
+.field-thumbnail img,
+.field-photo_preview img {
+    display: block;
+}
+
+.field-price_display,
+.field-status_badge {
+    white-space: nowrap;
+}
+
+fieldset.module h2 {
+    border-radius: 8px 8px 0 0;
+}
+
+/* Make the photo upload row stand out a touch, since it's the field
+   people most often forget to fill in. */
+.field-photo {
+    padding-top: 6px;
+}
+
+.field-photo .help,
+.field-price .help,
+.field-was_price .help {
+    margin-top: 4px;
+}
+
+#product_form .submit-row {
+    border-radius: 8px;
+}

@@ -1,0 +1,120 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block title %}Branch Manager Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="db-banner">
+  <h1>Welcome back, {{ manager.first_name|default:manager.username }} 👋</h1>
+  <p>{% if branch %}Managing {{ branch.name }} — {% endif %}{% now "l, j F Y" %}</p>
+</div>
+
+{% if branch %}
+  <span class="db-branch-chip">{{ branch.name }}</span>
+{% else %}
+  <div class="db-msg error" style="max-width:480px;">
+    No branch is assigned to your account yet. Ask a Super Admin to assign one from Django Admin.
+  </div>
+{% endif %}
+
+<div class="db-section-title">Catalogue</div>
+<div class="db-actions" style="margin-bottom:8px;">
+  <a href="{% url 'store:product_list' %}" class="db-action">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4M4 7l8 4m-8-4v10l8 4m0-10v10"/></svg></span>
+    <span class="title">Manage Products</span>
+    <span class="desc">Add, edit or hide the products stocked at your branch.</span>
+  </a>
+</div>
+
+
+<div class="db-section-title">Today's Snapshot</div>
+<div class="db-grid">
+  <div class="db-card accent-oxblood" id="today-orders">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
+    <span class="label">Today's Orders</span>
+    <span class="value">{{ todays_orders }}</span>
+  </div>
+  <div class="db-card accent-gold" id="pending-orders">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg></span>
+    <span class="label">Pending Orders</span>
+    <span class="value">{{ pending_orders }}</span>
+    <span class="hint">Needs follow-up</span>
+  </div>
+  <div class="db-card accent-green" id="completed-orders">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+    <span class="label">Completed Orders</span>
+    <span class="value">{{ completed_orders }}</span>
+  </div>
+</div>
+
+<div class="db-section-title" id="recent-orders">Recent Orders</div>
+{% if recent_orders %}
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Delivery Person</th><th>Status</th><th>Assign</th></tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td>#{{ order.id }}</td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td>
+            {% for item in order.items.all %}
+              {{ item.quantity }}× {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </td>
+          <td>₹{{ order.total_amount }}</td>
+          <td>
+            {{ order.get_payment_method_display }}<br>
+            {% if order.payment_status == "PAID" %}
+              <span class="db-badge db-badge-green">Paid</span>
+            {% elif order.payment_status == "FAILED" %}
+              <span class="db-badge db-badge-oxblood">Failed</span>
+            {% else %}
+              <span class="db-badge db-badge-gold">{% if order.payment_method == "COD" %}Collect on delivery{% else %}Pending{% endif %}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if order.delivery_person %}
+              {{ order.delivery_person.get_full_name|default:order.delivery_person.username }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            {% if order.status == "DELIVERED" %}
+              <span class="db-badge db-badge-green">Delivered</span>
+            {% elif order.status == "ASSIGNED" %}
+              <span class="db-badge db-badge-gold">Out for Delivery</span>
+            {% else %}
+              <span class="db-badge db-badge-oxblood">Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if order.status != "DELIVERED" and delivery_people %}
+              <form class="db-inline-form" method="post" action="{% url 'assign_delivery_person' order.id %}">
+                {% csrf_token %}
+                <select name="delivery_person_id" class="db-select" required>
+                  <option value="">Choose rider…</option>
+                  {% for dp in delivery_people %}
+                    <option value="{{ dp.id }}" {% if order.delivery_person_id == dp.id %}selected{% endif %}>{{ dp.get_full_name|default:dp.username }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="db-btn-sm">Assign</button>
+              </form>
+            {% elif order.status != "DELIVERED" %}
+              <span style="color:var(--ink-soft);font-size:12.5px;">No riders in branch</span>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="db-empty">No orders yet for this branch.</div>
+{% endif %}
+
+{% endblock %}

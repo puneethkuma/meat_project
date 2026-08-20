@@ -1,0 +1,82 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block title %}Super Admin Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="db-banner">
+  <h1>Welcome back, {{ admin.first_name|default:admin.username }} 👋</h1>
+  <p>Full visibility across every MeatBox branch — {% now "l, j F Y" %}</p>
+</div>
+
+<div class="db-section-title">Business Overview</div>
+<div class="db-grid">
+  <div class="db-card accent-oxblood" id="total-customers">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9"/><path d="M16 3.1a4 4 0 010 7.8"/></svg></span>
+    <span class="label">Total Customers</span>
+    <span class="value">{{ total_customers }}</span>
+  </div>
+  <div class="db-card accent-ice" id="total-branches">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg></span>
+    <span class="label">Total Branches</span>
+    <span class="value">{{ total_branches }}</span>
+  </div>
+  <div class="db-card accent-gold" id="total-managers">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
+    <span class="label">Total Branch Managers</span>
+    <span class="value">{{ total_branch_managers }}</span>
+  </div>
+  <div class="db-card accent-green" id="total-orders">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3h2l2.4 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L21 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg></span>
+    <span class="label">Total Orders</span>
+    <span class="value">{{ total_orders }}</span>
+  </div>
+</div>
+
+<div class="db-section-row" id="branch-overview">
+  <div class="db-section-title" style="margin:0;">Branch Overview</div>
+  <a href="/admin/accounts/branch/" class="db-section-link">Manage Branches →</a>
+</div>
+{% if branches %}
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr><th>Branch</th><th>City</th><th>Manager(s)</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for branch in branches %}
+        <tr>
+          <td>{{ branch.name }}</td>
+          <td>{{ branch.city|default:"—" }}</td>
+          <td>
+            {% for m in branch.managers.all %}{{ m.get_full_name|default:m.username }}{% if not forloop.last %}, {% endif %}{% empty %}Unassigned{% endfor %}
+          </td>
+          <td>{% if branch.is_active %}Active{% else %}Inactive{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="db-empty">No branches yet. Add one from Django Admin.</div>
+{% endif %}
+
+<div class="db-section-title">Admin Tools</div>
+<div class="db-actions">
+  <a href="{% url 'store:product_list' %}" class="db-action">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4M4 7l8 4m-8-4v10l8 4m0-10v10"/></svg></span>
+    <span class="title">Manage Products</span>
+    <span class="desc">Add products for one branch or publish across all of them at once.</span>
+  </a>
+  <a href="/admin/accounts/user/" class="db-action">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
+    <span class="title">Manage Users</span>
+    <span class="desc">Create, edit or deactivate customer, manager and admin accounts.</span>
+  </a>
+  <a href="/admin/accounts/branch/" class="db-action">
+    <span class="icon-badge"><svg class="ic" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg></span>
+    <span class="title">Manage Branches</span>
+    <span class="desc">Add new branches as MeatBox expands.</span>
+  </a>
+</div>
+
+{% endblock %}

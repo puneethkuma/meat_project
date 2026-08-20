@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Dashboard{% endblock %} — MeatBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">
+</head>
+<body>
+
+<div class="db-shell" id="dbShell">
+  <div class="db-overlay" id="dbOverlay"></div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="db-sidebar">
+    <a href="{% url 'store:index' %}" class="db-sidebar-brand">
+      <span class="mark">M</span>
+      <span class="word">Meat<span>Box</span></span>
+    </a>
+
+    <nav class="db-nav">
+      <div class="db-nav-section">
+        <span class="db-nav-label">Main</span>
+
+        {% if request.user.role == "DELIVERY_PERSON" %}
+          <a href="{% url 'delivery_dashboard' %}" class="db-nav-item {% if request.resolver_match.url_name == 'delivery_dashboard' %}active{% endif %}">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span class="label">Dashboard</span>
+          </a>
+        {% elif request.user.role == "BRANCH_MANAGER" %}
+          <a href="{% url 'manager_dashboard' %}" class="db-nav-item {% if request.resolver_match.url_name == 'manager_dashboard' %}active{% endif %}">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span class="label">Dashboard</span>
+          </a>
+        {% elif request.user.role == "SUPER_ADMIN" %}
+          <a href="{% url 'admin_dashboard' %}" class="db-nav-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span class="label">Dashboard</span>
+          </a>
+        {% endif %}
+      </div>
+
+      {% if request.user.role == "DELIVERY_PERSON" %}
+        <div class="db-nav-section">
+          <span class="db-nav-label">Deliveries</span>
+          <a href="{% url 'delivery_dashboard' %}#active-orders" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+            <span class="label">To Deliver</span>
+          </a>
+          <a href="{% url 'delivery_dashboard' %}#delivered-orders" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+            <span class="label">Delivered</span>
+          </a>
+        </div>
+        <div class="db-nav-section">
+          <span class="db-nav-label">Account</span>
+          <a href="{% url 'profile' %}" class="db-nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            <span class="label">My Profile</span>
+          </a>
+        </div>
+      {% endif %}
+
+      {% if request.user.role == "BRANCH_MANAGER" %}
+        <div class="db-nav-section">
+          <span class="db-nav-label">Operations</span>
+          <a href="{% url 'manager_dashboard' %}#today-orders" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            <span class="label">Today's Orders</span>
+          </a>
+          <a href="{% url 'manager_dashboard' %}#pending-orders" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+            <span class="label">Pending Orders</span>
+          </a>
+          <a href="{% url 'manager_dashboard' %}#completed-orders" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+            <span class="label">Completed Orders</span>
+          </a>
+          <a href="{% url 'manager_dashboard' %}#recent-orders" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M3 3h18v4H3z"/><path d="M3 10h18v11H3z"/><path d="M8 15h8"/></svg>
+            <span class="label">Recent Orders</span>
+          </a>
+        </div>
+        <div class="db-nav-section">
+          <span class="db-nav-label">Catalogue</span>
+          <a href="{% url 'store:product_list' %}" class="db-nav-item {% if request.resolver_match.url_name in 'product_list,product_create,product_edit' %}active{% endif %}">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4M4 7l8 4m-8-4v10l8 4m0-10v10"/></svg>
+            <span class="label">Products</span>
+          </a>
+        </div>
+        <div class="db-nav-section">
+          <span class="db-nav-label">Account</span>
+          <a href="{% url 'profile' %}" class="db-nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            <span class="label">My Profile</span>
+          </a>
+        </div>
+      {% endif %}
+
+      {% if request.user.role == "SUPER_ADMIN" %}
+        <div class="db-nav-section">
+          <span class="db-nav-label">Overview</span>
+          <a href="{% url 'admin_dashboard' %}#total-customers" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9"/><path d="M16 3.1a4 4 0 010 7.8"/></svg>
+            <span class="label">Total Customers</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}#branch-overview" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg>
+            <span class="label">Branches</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}#total-managers" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            <span class="label">Branch Managers</span>
+          </a>
+          <a href="{% url 'admin_dashboard' %}#total-orders" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M3 3h2l2.4 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L21 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+            <span class="label">Orders</span>
+          </a>
+        </div>
+        <div class="db-nav-section">
+          <span class="db-nav-label">Catalogue</span>
+          <a href="{% url 'store:product_list' %}" class="db-nav-item {% if request.resolver_match.url_name in 'product_list,product_create,product_edit' %}active{% endif %}">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4M4 7l8 4m-8-4v10l8 4m0-10v10"/></svg>
+            <span class="label">Products</span>
+          </a>
+        </div>
+        <div class="db-nav-section">
+          <span class="db-nav-label">Admin</span>
+          <a href="/admin/" class="db-nav-item">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.4 8.4-7 10-3.6-1.6-7-5-7-10V6z"/></svg>
+            <span class="label">Django Admin</span>
+          </a>
+          <a href="{% url 'profile' %}" class="db-nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            <span class="label">My Profile</span>
+          </a>
+        </div>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="db-main">
+    <header class="db-topbar">
+      <div class="db-topbar-left">
+        <button class="db-burger" id="dbBurger" aria-label="Open menu">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <span class="db-page-title">{% block page_title %}Dashboard{% endblock %}</span>
+      </div>
+
+      <div class="db-topbar-actions">
+        <div class="db-user-menu" id="dbUserMenu">
+          <button class="db-user-trigger" id="dbUserTrigger" type="button">
+            <span class="db-avatar">{{ request.user.username|first|upper }}</span>
+            <span class="who">
+              <span class="name">{{ request.user.first_name|default:request.user.username }}</span>
+              <span class="role">{{ request.user.get_role_display }}</span>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="db-user-dropdown">
+            <a href="{% url 'profile' %}">My Profile</a>
+            <hr>
+            <form action="{% url 'logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit">Logout</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {% if messages %}
+    <div class="db-messages">
+      {% for message in messages %}
+        <div class="db-msg {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="db-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var shell = document.getElementById('dbShell');
+    var burger = document.getElementById('dbBurger');
+    var overlay = document.getElementById('dbOverlay');
+    if(burger){ burger.addEventListener('click', function(){ shell.classList.add('sidebar-open'); }); }
+    if(overlay){ overlay.addEventListener('click', function(){ shell.classList.remove('sidebar-open'); }); }
+
+    var userMenu = document.getElementById('dbUserMenu');
+    var userTrigger = document.getElementById('dbUserTrigger');
+    if(userTrigger){
+      userTrigger.addEventListener('click', function(e){
+        e.stopPropagation();
+        userMenu.classList.toggle('open');
+      });
+      document.addEventListener('click', function(){ userMenu.classList.remove('open'); });
+    }
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In / Sign Up — MeatBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/otp_login.css' %}">
+</head>
+<body>
+<div class="otp-page">
+
+  <div class="otp-banner">
+    <a href="{% url 'store:index' %}" class="otp-banner-brand">
+      <svg class="stamp-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="stamp-ring-outer" cx="50" cy="50" r="46"/>
+        <circle class="stamp-ring-dash" cx="50" cy="50" r="38"/>
+        <path id="loginArcTop" d="M 16 50 A 34 34 0 0 1 84 50" fill="none"/>
+        <text class="stamp-text"><textPath href="#loginArcTop" startOffset="50%" text-anchor="middle">MEATBOX</textPath></text>
+        <path id="loginArcBot" d="M 22 62 A 30 30 0 0 0 78 62" fill="none"/>
+        <text class="stamp-text-sm"><textPath href="#loginArcBot" startOffset="50%" text-anchor="middle">FARM · TO · FORK</textPath></text>
+        <g class="stamp-cleaver" transform="translate(50,53)">
+          <path d="M -16 -4 L 10 -14 C 15 -16 19 -12 17 -7 L 8 8 L -16 6 Z"/>
+          <rect x="-18" y="4" width="8" height="3.4" rx="1"/>
+        </g>
+      </svg>
+    </a>
+  </div>
+
+  <div class="otp-sheet">
+
+    {% if messages %}
+      <div class="otp-messages">
+        {% for message in messages %}
+          <div class="otp-message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if not otp_phone %}
+      <h1>Sign In / Sign Up</h1>
+      <p class="otp-sub">Enter your mobile number to continue</p>
+
+      <form method="post" class="otp-form" id="phoneForm">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="send_otp">
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        <div class="otp-phone-row">
+          <span class="otp-prefix">+91</span>
+          <input
+            type="tel"
+            name="phone"
+            id="phoneInput"
+            class="otp-input"
+            placeholder="Mobile Number"
+            maxlength="10"
+            inputmode="numeric"
+            pattern="[0-9]{10}"
+            autofocus
+            required>
+        </div>
+        <button type="submit" class="otp-btn" id="phoneBtn" disabled>Proceed Via OTP</button>
+      </form>
+
+      <p class="otp-terms">By signing in you agree to our <a href="#">terms and conditions</a></p>
+
+    {% else %}
+      <h1>Verify OTP</h1>
+      <p class="otp-sub">Sent to +91 {{ otp_phone }} · <span class="otp-mask">demo mode, shown above</span></p>
+
+      <form method="post" class="otp-form" id="otpForm">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify_otp">
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        <input
+          type="tel"
+          name="otp"
+          class="otp-input otp-code-input"
+          placeholder="6-digit OTP"
+          maxlength="6"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          autofocus
+          required>
+        <button type="submit" class="otp-btn">Verify &amp; Continue</button>
+      </form>
+
+      <div class="otp-links">
+        <form method="post" class="otp-inline-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="resend_otp">
+          <button type="submit" class="otp-link-btn">Resend OTP</button>
+        </form>
+        <form method="post" class="otp-inline-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="change_number">
+          <button type="submit" class="otp-link-btn">Change number</button>
+        </form>
+      </div>
+
+      <p class="otp-terms">By signing in you agree to our <a href="#">terms and conditions</a></p>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+  var phoneInput = document.getElementById('phoneInput');
+  var phoneBtn = document.getElementById('phoneBtn');
+  if (phoneInput && phoneBtn) {
+    var toggle = function () {
+      phoneBtn.disabled = phoneInput.value.replace(/\D/g, '').length !== 10;
+    };
+    phoneInput.addEventListener('input', function () {
+      this.value = this.value.replace(/\D/g, '').slice(0, 10);
+      toggle();
+    });
+    toggle();
+  }
+</script>
+</body>
+</html>

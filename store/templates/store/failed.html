@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Failed — MeatBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'store/style.css' %}?v=2">
+<style>
+  .pf-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .pf-card{
+    width:min(92%,400px);
+    background:var(--bone);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:36px 28px 32px;
+    text-align:center;
+    box-shadow:0 24px 60px rgba(28,26,23,0.16);
+  }
+  .pf-badge{
+    width:56px;height:56px;margin:0 auto 18px;
+    border-radius:50%;
+    background:var(--oxblood);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pf-badge svg{width:26px;height:26px;}
+  .pf-title{font-family:'Anton',sans-serif;font-size:20px;letter-spacing:0.01em;text-transform:uppercase;margin-bottom:8px;}
+  .pf-sub{font-size:13.5px;color:var(--ink-soft);margin-bottom:22px;line-height:1.5;}
+  .pf-order{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);
+    background:var(--bone-dim);border-radius:8px;padding:10px 14px;margin-bottom:24px;
+  }
+  .pf-actions{display:flex;flex-direction:column;gap:10px;}
+  .pf-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:13px 18px;
+    font-family:'Anton',sans-serif;font-size:13.5px;letter-spacing:0.03em;text-transform:uppercase;
+    border-radius:10px;
+    transition:background .2s var(--ease), opacity .2s var(--ease);
+  }
+  .pf-btn-solid{background:var(--oxblood);color:#fff;}
+  .pf-btn-solid:hover{background:var(--oxblood-dark);}
+  .pf-btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line);}
+  .pf-btn-ghost:hover{border-color:var(--oxblood);color:var(--oxblood);}
+</style>
+</head>
+<body>
+  <div class="pf-wrap">
+    <div class="pf-card">
+      <div class="pf-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+      </div>
+      <h1 class="pf-title">Payment Failed</h1>
+      <p class="pf-sub">We couldn't confirm your PhonePe payment. You haven't been charged, and no items have left your box.</p>
+      {% if order %}
+      <div class="pf-order">Order #{{ order.id }} · ₹{{ order.total_amount }}</div>
+      {% endif %}
+      <div class="pf-actions">
+        {% if order %}
+        <a href="{% url 'store:pay' order.id %}" class="pf-btn pf-btn-solid">Try Again</a>
+        {% endif %}
+        <a href="{% url 'store:index' %}" class="pf-btn pf-btn-ghost">Back to MeatBox</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
