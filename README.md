@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MeatBox — Django Project
 
 This is the original MeatBox static site (HTML/CSS/JS) converted into a
@@ -76,3 +77,6 @@ renders its own hardcoded product list independent of this table, so
 newly added products land in the database and are ready for the
 storefront to be wired up to them, but won't appear on the site itself
 until that's done as a separate step.
+=======
+# meat_project
+>>>>>>> 29d0bf53632cef8165d2018b7cc2d706d4549bdf
