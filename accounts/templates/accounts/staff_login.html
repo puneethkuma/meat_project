@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Login — MeatBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h1>Meat<span style="color:var(--oxblood);">Box</span></h1>
+    <p class="sub">Staff sign-in — Branch Manager / Delivery / Admin</p>
+
+    {% if form.errors %}
+      <div class="auth-errors">Your username or password is incorrect. Please try again.</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="auth-field">
+        <label for="id_username">Username</label>
+        {{ form.username }}
+      </div>
+      <div class="auth-field">
+        <label for="id_password">Password</label>
+        {{ form.password }}
+      </div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn-primary">Log In</button>
+    </form>
+
+    <a href="{% url 'store:index' %}" class="auth-back">← Back to MeatBox</a>
+  </div>
+</div>
+</body>
+</html>

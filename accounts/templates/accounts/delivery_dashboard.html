@@ -1,0 +1,81 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block title %}Delivery Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="db-banner">
+  <h1>Welcome back, {{ rider.first_name|default:rider.username }} 👋</h1>
+  <p>{% if branch %}Riding for {{ branch.name }} — {% endif %}{% now "l, j F Y" %}</p>
+</div>
+
+{% if branch %}
+  <span class="db-branch-chip">{{ branch.name }}</span>
+{% endif %}
+
+<div class="db-section-title" id="active-orders">Orders To Deliver</div>
+{% if active_orders %}
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Items</th><th>Address</th><th>Phone</th><th>Total</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for order in active_orders %}
+        <tr>
+          <td>#{{ order.id }}</td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td>
+            {% for item in order.items.all %}
+              {{ item.quantity }}× {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </td>
+          <td>{{ order.delivery_address }}</td>
+          <td>{{ order.contact_phone }}</td>
+          <td>₹{{ order.total_amount }}</td>
+          <td><span class="db-badge db-badge-gold">Out for Delivery</span></td>
+          <td>
+            <form class="db-inline-form" method="post" action="{% url 'mark_delivered' order.id %}">
+              {% csrf_token %}
+              <button type="submit" class="db-btn-sm">Mark Delivered</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="db-empty">No orders assigned to you right now.</div>
+{% endif %}
+
+<div class="db-section-title" id="delivered-orders">Recently Delivered</div>
+{% if delivered_orders %}
+  <div class="db-table-wrap">
+    <table class="db-table">
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Items</th><th>Address</th><th>Total</th><th>Delivered At</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for order in delivered_orders %}
+        <tr>
+          <td>#{{ order.id }}</td>
+          <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+          <td>
+            {% for item in order.items.all %}
+              {{ item.quantity }}× {{ item.product_name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </td>
+          <td>{{ order.delivery_address }}</td>
+          <td>₹{{ order.total_amount }}</td>
+          <td>{{ order.delivered_at|date:"j M, g:i A" }}</td>
+          <td><span class="db-badge db-badge-green">Delivered</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="db-empty">No completed deliveries yet.</div>
+{% endif %}
+
+{% endblock %}

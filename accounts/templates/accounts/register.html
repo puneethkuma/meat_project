@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — MeatBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'accounts/dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'accounts/auth.css' %}">
+</head>
+<body>
+<div class="otp-page">
+
+  <div class="otp-banner">
+    <a href="{% url 'store:index' %}" class="otp-banner-brand">
+      <svg class="stamp-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="stamp-ring-outer" cx="50" cy="50" r="46"/>
+        <circle class="stamp-ring-dash" cx="50" cy="50" r="38"/>
+        <path id="regArcTop" d="M 16 50 A 34 34 0 0 1 84 50" fill="none"/>
+        <text class="stamp-text"><textPath href="#regArcTop" startOffset="50%" text-anchor="middle">MEATBOX</textPath></text>
+        <path id="regArcBot" d="M 22 62 A 30 30 0 0 0 78 62" fill="none"/>
+        <text class="stamp-text-sm"><textPath href="#regArcBot" startOffset="50%" text-anchor="middle">FARM · TO · FORK</textPath></text>
+        <g class="stamp-cleaver" transform="translate(50,53)">
+          <path d="M -16 -4 L 10 -14 C 15 -16 19 -12 17 -7 L 8 8 L -16 6 Z"/>
+          <rect x="-18" y="4" width="8" height="3.4" rx="1"/>
+        </g>
+      </svg>
+    </a>
+  </div>
+
+  <div class="otp-sheet">
+
+    {% if messages %}
+      <div class="otp-messages">
+        {% for message in messages %}
+          <div class="otp-message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h1>Create Account</h1>
+    <p class="otp-sub">Sign up with your details to start shopping</p>
+
+    {% if form.non_field_errors %}
+      <div class="form-error-box">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" class="otp-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="field-group">
+        <label class="field-label" for="id_full_name">Full Name</label>
+        {{ form.full_name }}
+        {% for error in form.full_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="id_phone">Phone Number</label>
+        <div class="otp-phone-row">
+          <span class="otp-prefix">+91</span>
+          {{ form.phone }}
+        </div>
+        {% for error in form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="id_email">Email Address</label>
+        {{ form.email }}
+        {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="id_password">Password</label>
+        {{ form.password }}
+        {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="id_confirm_password">Confirm Password</label>
+        {{ form.confirm_password }}
+        {% for error in form.confirm_password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+      </div>
+
+      <button type="submit" class="otp-btn">Create Account</button>
+    </form>
+
+    <p class="otp-switch">Already have an account? <a href="{% url 'login' %}{% if next %}?next={{ next }}{% endif %}">Sign in</a></p>
+
+    <p class="otp-terms">By creating an account you agree to our <a href="#">terms and conditions</a></p>
+  </div>
+</div>
+</body>
+</html>

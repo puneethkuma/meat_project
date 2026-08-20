@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders — MeatBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'store/style.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'store/orders.css' %}">
+</head>
+<body>
+
+{% if messages %}
+<div class="site-notices">
+  {% for message in messages %}
+    <div class="site-notice {{ message.tags }}">
+      <span>{{ message }}</span>
+      <button type="button" class="site-notice-close" aria-label="Dismiss">&times;</button>
+    </div>
+  {% endfor %}
+</div>
+<script>
+  document.querySelectorAll('.site-notice-close').forEach(function(btn){
+    btn.addEventListener('click', function(){ btn.closest('.site-notice').remove(); });
+  });
+</script>
+{% endif %}
+
+<header class="mo-topbar">
+  <a href="{% url 'store:index' %}" class="mo-topbar-brand">
+    <span class="mark">M</span>
+    <span class="word">Meat<span>Box</span></span>
+  </a>
+  <div class="mo-topbar-actions">
+    <a href="{% url 'store:index' %}">← Back to Store</a>
+    <form action="{% url 'logout' %}" method="post" style="display:inline;">
+      {% csrf_token %}
+      <button type="submit">Sign Out</button>
+    </form>
+  </div>
+</header>
+
+<div class="mo-shell">
+  <aside class="mo-sidebar">
+    <div class="mo-account">
+      <div class="name">{{ request.user.get_full_name|default:request.user.username }}</div>
+      <div class="detail">
+        {% if request.user.phone %}{{ request.user.phone }}{% endif %}
+        {% if request.user.phone and request.user.email %} &middot; {% endif %}
+        {% if request.user.email %}{{ request.user.email }}{% endif %}
+      </div>
+      <a href="{% url 'profile' %}" style="display:inline-block;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--oxblood);">Edit profile</a>
+    </div>
+    <nav class="mo-nav">
+      <a href="{% url 'store:my_orders' %}" class="active">
+        <svg viewBox="0 0 24 24"><path d="M3 3h2l2.4 12.4a2 2 0 002 1.6h8.6a2 2 0 002-1.6L21 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
+        My Orders
+      </a>
+      <a href="{% url 'profile' %}">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        My Profile
+      </a>
+    </nav>
+  </aside>
+
+  <main class="mo-main">
+    <h1>Past Orders</h1>
+
+    {% if orders %}
+      <div class="mo-order-list">
+        {% for o in orders %}
+          <div class="mo-order-card">
+            <div class="mo-order-head">
+              <div class="mo-order-head-left">
+                <div class="shipment-id">Shipment ID: {{ o.shipment_id }}</div>
+                <div class="placed-at">{{ o.created_at|date:"d M Y, h:i A" }}</div>
+              </div>
+              <div class="mo-order-head-right">
+                <span class="order-badge order-badge-{{ o.status|lower }}">{{ o.status_display }}</span>
+                <span class="total">₹{{ o.total_amount }}</span>
+              </div>
+            </div>
+
+            <div class="mo-order-items">
+              {% for item in o.items %}
+                <div class="mo-order-item">
+                  <div class="mo-item-thumb">{{ item.icon_svg|safe }}</div>
+                  <div class="mo-item-body">
+                    <div class="mo-item-name">{{ item.name }}</div>
+                    <div class="mo-item-sub">
+                      {% if item.meta %}<span>{{ item.meta }}</span>{% endif %}
+                      <span>₹{{ item.unit_price }}</span>
+                      <span>Qty. {{ item.quantity }}</span>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="mo-order-foot">
+              <div class="mo-status-note">
+                {% if o.status == "DELIVERED" %}
+                  Delivered {% if o.delivered_at %}on {{ o.delivered_at|date:"d M Y, h:i A" }}{% endif %}
+                {% elif o.status == "ASSIGNED" %}
+                  Out for delivery{% if o.delivery_person %} &middot; Rider: {{ o.delivery_person }}{% endif %}
+                {% else %}
+                  Order placed &middot; being prepared at {{ o.branch }}
+                {% endif %}
+                &middot; {{ o.payment_method }}
+                {% if o.payment_status == "FAILED" %}<span style="color:var(--oxblood);"> &middot; Payment failed</span>{% endif %}
+              </div>
+              <div class="mo-order-actions">
+                {% if o.can_repeat %}
+                  <button type="button" class="mo-btn-repeat" data-cart='{{ o.repeat_cart_json }}'>Repeat</button>
+                {% else %}
+                  <button type="button" class="mo-btn-repeat disabled" disabled title="These items are no longer available">Repeat</button>
+                {% endif %}
+                <span class="mo-help">Facing issues? <a href="mailto:support@meatbox.in">Get Help</a></span>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="mo-empty">
+        <div class="icon">🛒</div>
+        <p>No orders yet — your past orders will show up here.</p>
+        <a href="{% url 'store:index' %}" class="mo-shop-link">Start Shopping</a>
+      </div>
+    {% endif %}
+  </main>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.mo-btn-repeat[data-cart]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      try {
+        localStorage.setItem('meatbox_cart', btn.getAttribute('data-cart'));
+      } catch (e) { /* storage unavailable */ }
+      window.location.href = "{% url 'store:index' %}";
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

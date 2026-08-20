@@ -1,0 +1,40 @@
+{% extends "accounts/base_dashboard.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+
+<div class="db-banner">
+  <h1>Account Details</h1>
+  <p>Username: {{ request.user.username }} &middot; Role: {{ request.user.get_role_display }}</p>
+</div>
+
+<form method="post" class="profile-form">
+  {% csrf_token %}
+  <div class="auth-field">
+    <label for="{{ form.first_name.id_for_label }}">First name</label>
+    {{ form.first_name }}
+  </div>
+  <div class="auth-field">
+    <label for="{{ form.last_name.id_for_label }}">Last name</label>
+    {{ form.last_name }}
+  </div>
+  <div class="auth-field">
+    <label for="{{ form.email.id_for_label }}">Email</label>
+    {{ form.email }}
+  </div>
+  <div class="auth-field">
+    <label for="{{ form.phone.id_for_label }}">Phone</label>
+    {{ form.phone }}
+  </div>
+  <button type="submit" class="btn-primary" style="width:auto;padding:12px 28px;">Save Changes</button>
+</form>
+
+<p style="margin-top:20px;">
+  {% if request.user.is_customer %}
+    <a style="color:var(--oxblood);font-weight:600;font-size:13px;" href="{% url 'store:my_orders' %}">← Back to My Orders</a>
+  {% else %}
+    <a style="color:var(--oxblood);font-weight:600;font-size:13px;" href="{% url 'dashboard' %}">← Back to Dashboard</a>
+  {% endif %}
+</p>
+
+{% endblock %}
